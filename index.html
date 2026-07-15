@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tube Video Downloader (Extension of Great Edirear)</title>
+    <style>
+        :root {
+            --bg-color: #121212; /* TikTok-style dark background */
+            --card-bg: #1e1e1e;   /* Clean card gray */
+            --accent: #25d366;    /* Vibrant Green buttons */
+            --accent-hover: #1ebd56;
+            --text: #ffffff;
+            --text-muted: #a6a6a6;
+            --input-border: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 40px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid #2c2c2c;
+        }
+
+        h1 { 
+            font-size: 1.8rem; 
+            margin-bottom: 8px; 
+            font-weight: 800;
+        }
+        h1 span { color: var(--accent); }
+        .subtitle { color: var(--text-muted); margin-bottom: 24px; font-size: 0.95rem; }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            background-color: #000000;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            background-color: var(--accent);
+            color: black;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover { 
+            background-color: var(--accent-hover); 
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .loading { display: none; margin: 20px 0; color: var(--accent); font-weight: bold;}
+        .error-msg { color: #ff4d4d; margin-top: 15px; display: none; font-size: 0.9rem; }
+
+        .result-card {
+            display: none;
+            background-color: #000000;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--input-border);
+            text-align: left;
+        }
+
+        .thumbnail { width: 100%; border-radius: 8px; margin-bottom: 15px; }
+        .video-title { font-weight: bold; margin-bottom: 6px; }
+        .video-duration { color: var(--text-muted); margin-bottom: 15px; font-size: 0.9rem; }
+
+        .dl-btn {
+            display: block;
+            text-align: center;
+            background-color: var(--accent);
+            color: black;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+        .dl-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Footer links styling */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 25px 0 10px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 40px;
+        }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin: 0 12px;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        footer p {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="container">
+            <h1>Tube Video <span>Downloader</span></h1>
+            <p class="subtitle">Extension of Great Edirear</p>
+
+            <div class="input-group">
+                <input type="text" id="videoUrl" placeholder="Paste YouTube link here..." />
+                <button onclick="fetchVideo()">Get Link</button>
+            </div>
+
+            <div class="loading" id="loader">Grabbing video details...</div>
+            <div class="error-msg" id="error"></div>
+
+            <div class="result-card" id="resultCard">
+                <img src="" alt="Thumbnail" class="thumbnail" id="thumb">
+                <div class="video-title" id="title"></div>
+                <div class="video-duration" id="duration"></div>
+                <a href="" target="_blank" class="dl-btn" id="dlLink">Download MP4</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Redirect Links at the bottom -->
+    <footer>
+        <div class="footer-links">
+            <a href="https://edirear1.github.io/yt-downloader/blog.html" target="_blank">Blog</a>
+            <a href="https://edirear1.github.io/yt-downloader/api.html" target="_blank">API</a>
+            <a href="https://edirear1.github.io/yt-downloader/contact.html" target="_blank">Contact Us</a>
+            <a href="https://edirear1.github.io/yt-downloader/policy.html" target="_blank">Privacy Policy</a>
+        </div>
+        <p>&copy; 2026 Tube Video Downloader. All rights reserved.</p>
+    </footer>
+
+    <script>
+        async function fetchVideo() {
+            const urlInput = document.getElementById('videoUrl').value.trim();
+            const loader = document.getElementById('loader');
+            const errorDiv = document.getElementById('error');
+            const resultCard = document.getElementById('resultCard');
+
+            errorDiv.style.display = 'none';
+            resultCard.style.display = 'none';
+
+            if (!urlInput) {
+                showError("Please paste a link first!");
+                return;
+            }
+
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: urlInput })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                document.getElementById('thumb').src = data.thumbnail;
+                document.getElementById('title').textContent = data.title;
+                document.getElementById('duration').textContent = `Duration: ${data.duration}`;
+                
+                const dlBtn = document.getElementById('dlLink');
+                dlBtn.href = data.download_url;
+                
+                loader.style.display = 'none';
+                resultCard.style.display = 'block';
+
+            } catch (err) {
+                loader.style.display = 'none';
+                showError(err.message);
+            }
+        }
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
